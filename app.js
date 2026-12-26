@@ -1,276 +1,56 @@
-// Put your WhatsApp number here: country code + number, digits only.
-// Example: 91XXXXXXXXXX
-const WHATSAPP = '9863242498';
-
-const $ = (selector) => document.querySelector(selector);
-const $$ = (selector) => [...document.querySelectorAll(selector)];
-const root = document.documentElement;
-
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-// Menu
-const nav = $('nav');
-const menu = $('#menu');
-
-$$('nav a').forEach((link, index) => {
-  link.style.setProperty('--i', index);
-});
-
-function setMenu(open) {
-  nav?.classList.toggle('open', open);
-  menu?.setAttribute('aria-expanded', String(open));
-  if (menu) {
-    menu.textContent = open ? 'Close' : 'Menu';
-  }
+// Put your WhatsApp number here: country code + number, digits only, e.g. 91XXXXXXXXXX
+const WHATSAPP='';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+// menu
+const nav=$('nav'),menu=$('#menu');
+$$('nav a').forEach((a,i)=>a.style.setProperty('--i',i));
+function setMenu(o){nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);menu.textContent=o?'Close':'Menu'}
+menu.onclick=()=>setMenu(!nav.classList.contains('open'));
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+// page switch: panels cover this page, the next page starts covered and uncovers
+const NAMES={index:'Home',faq:'FAQs'};
+addEventListener('click',e=>{const a=e.target.closest('a[href]');
+if(still||!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank')return;
+const u=new URL(a.href);if(u.protocol!==location.protocol||u.host!==location.host||!u.pathname.endsWith('.html')||u.pathname===location.pathname)return;
+e.preventDefault();if(root.classList.contains('leaving'))return;setMenu(false);
+const key=u.pathname.split('/').pop().replace('.html',''),name=NAMES[key]||key.replace('trainer-','');
+$('.curtain b').textContent=name;try{sessionStorage.setItem('ih',name)}catch{}
+root.classList.add('leaving');setTimeout(()=>location.href=a.href,760)});
+addEventListener('pageshow',e=>{if(e.persisted){root.classList.remove('leaving');setMenu(false)}});
+// moving tape under the first block
+const first=$('.hero,.top');
+if(first){const t=document.createElement('div');t.className='tape';t.setAttribute('aria-hidden','true');
+const w='<span>'+'Squat ✶ Bench ✶ Deadlift ✶ Sled ✶ Rope ✶ Boxing ✶ First visit free ✶ '.repeat(2)+'</span>';
+t.innerHTML=`<div>${w}${w}</div>`;first.after(t)}
+// words rise out of masks
+if(!still)$$('h2,.top h1').forEach(h=>{h.setAttribute('aria-label',h.textContent);h.innerHTML=h.textContent.split(' ').map((w,i)=>`<span class="w" aria-hidden="true"><span style="--i:${i}">${w.replace(/&/g,'&amp;')}</span></span>`).join(' ')});
+// scroll progress
+const prog=()=>$('header').style.setProperty('--p',scrollY/Math.max(1,root.scrollHeight-innerHeight));
+addEventListener('scroll',prog,{passive:true});prog();
+// reveal and count up
+if(!still){
+const io=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{const el=e.target;io.unobserve(el);
+if(el.matches('.stats b')){const m=el.textContent.match(/^(\d+)(.*)$/);if(!m)return;let t0;requestAnimationFrame(function step(t){t0??=t;const k=Math.min(1,(t-t0)/1200);el.textContent=Math.round(m[1]*(1-(1-k)**3))+m[2];if(k<1)requestAnimationFrame(step)})}
+else setTimeout(()=>el.classList.add('in'),i*90)}),{threshold:.15});
+$$('h2,.top h1,figure,.coach,.text>div,.time li,details').forEach(el=>{el.classList.add('rv');io.observe(el)});
+$$('.stats b').forEach(el=>io.observe(el));
+// cards tilt towards the mouse
+if(fine)$$('figure,.coach').forEach(c=>{c.onpointermove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateX(${-y*9}deg) rotateY(${x*9}deg)`};c.onpointerleave=()=>c.style.transform=''});
 }
-
-menu?.addEventListener('click', () => {
-  setMenu(!nav?.classList.contains('open'));
-});
-
-addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    setMenu(false);
-  }
-});
-
-// Page transition
-addEventListener('click', (event) => {
-  const link = event.target.closest('a[href]');
-
-  if (
-    still ||
-    !link ||
-    event.button ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey ||
-    link.target === '_blank'
-  ) {
-    return;
-  }
-
-  const url = new URL(link.href);
-  const isInternalPage =
-    url.protocol === location.protocol &&
-    url.host === location.host &&
-    url.pathname.endsWith('.html') &&
-    url.pathname !== location.pathname;
-
-  if (!isInternalPage) {
-    return;
-  }
-
-  event.preventDefault();
-  root.classList.add('leaving');
-  setTimeout(() => {
-    location.href = link.href;
-  }, 450);
-});
-
-addEventListener('pageshow', () => {
-  root.classList.remove('leaving');
-  setMenu(false);
-});
-
-// Scroll progress
-function updateProgress() {
-  const scrollRange = Math.max(1, root.scrollHeight - innerHeight);
-  $('header')?.style.setProperty('--p', String(scrollY / scrollRange));
-}
-
-addEventListener('scroll', updateProgress, { passive: true });
-updateProgress();
-
-// Reveal and count-up animations
-if (!still) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries
-        .filter((entry) => entry.isIntersecting)
-        .forEach((entry, index) => {
-          const element = entry.target;
-          observer.unobserve(element);
-
-          if (element.matches('.stats b')) {
-            const match = element.textContent.match(/^(\d+)(.*)$/);
-            if (!match) {
-              return;
-            }
-
-            let startTime;
-
-            requestAnimationFrame(function countUp(timestamp) {
-              startTime ??= timestamp;
-              const progress = Math.min(1, (timestamp - startTime) / 1200);
-              const easedProgress = 1 - (1 - progress) ** 3;
-
-              element.textContent =
-                `${Math.round(Number(match[1]) * easedProgress)}${match[2]}`;
-
-              if (progress < 1) {
-                requestAnimationFrame(countUp);
-              }
-            });
-          } else {
-            setTimeout(() => element.classList.add('in'), index * 90);
-          }
-        });
-    },
-    { threshold: 0.15 },
-  );
-
-  $$('h2,figure,.coach,.text>div,.time li,details').forEach((element) => {
-    element.classList.add('rv');
-    observer.observe(element);
-  });
-
-  $$('.stats b').forEach((element) => observer.observe(element));
-
-  // Card tilt toward the pointer
-  if (fine) {
-    $$('figure,.coach').forEach((card) => {
-      card.onpointermove = (event) => {
-        const rect = card.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-
-        card.style.transform =
-          `perspective(700px) rotateX(${-y * 9}deg) rotateY(${x * 9}deg)`;
-      };
-
-      card.onpointerleave = () => {
-        card.style.transform = '';
-      };
-    });
-  }
-}
-
-// Headline weight effect
-const headline = $('.lift');
-
-if (headline && !still) {
-  headline.setAttribute(
-    'aria-label',
-    headline.textContent.replace(/strength/, ' strength ').trim(),
-  );
-
-  let characterIndex = 0;
-
-  [...headline.childNodes].forEach((node) => {
-    if (node.nodeType !== Node.TEXT_NODE) {
-      return;
-    }
-
-    const fragment = document.createDocumentFragment();
-
-    for (const character of node.textContent) {
-      const span = document.createElement('span');
-      span.textContent = character;
-      span.ariaHidden = 'true';
-      span.style.setProperty('--i', characterIndex++);
-      fragment.append(span);
-    }
-
-    node.replaceWith(fragment);
-  });
-
-  const headlineLetters = $$('.lift span');
-
-  const updateWeight = (event) => {
-    headlineLetters.forEach((letter) => {
-      const rect = letter.getBoundingClientRect();
-      const distance = Math.hypot(
-        event.clientX - rect.x - rect.width / 2,
-        event.clientY - rect.y - rect.height / 2,
-      );
-
-      letter.style.fontWeight =
-        String(900 - Math.min(distance / 400, 1) * 650);
-    });
-  };
-
-  $('.hero')?.addEventListener('pointermove', updateWeight);
-  $('.hero')?.addEventListener('pointerleave', () => {
-    headlineLetters.forEach((letter) => {
-      letter.style.fontWeight = '900';
-    });
-  });
-
-  headline.addEventListener('click', () => {
-    headlineLetters.forEach((letter) => {
-      letter.getAnimations().forEach((animation) => {
-        animation.cancel();
-        animation.play();
-      });
-    });
-  });
-}
-
-// Video controls
-const video = $('video');
-const pauseButton = $('#pause');
-
-if (video) {
-  pauseButton?.addEventListener('click', () => {
-    if (video.paused) {
-      video.play();
-    } else {
-      video.pause();
-    }
-  });
-
-  video.onpause = () => {
-    if (pauseButton) {
-      pauseButton.textContent = 'Play video';
-    }
-  };
-
-  video.onplay = () => {
-    if (pauseButton) {
-      pauseButton.textContent = 'Pause video';
-    }
-  };
-
-  if (still) {
-    video.removeAttribute('autoplay');
-    video.pause();
-    if (pauseButton) {
-      pauseButton.textContent = 'Play video';
-    }
-  }
-}
-
+// headline gets heavier near the pointer
+const h=$('.lift');
+if(h&&!still){h.setAttribute('aria-label',h.textContent.replace(/strength/,' strength ').trim());let i=0;
+[...h.childNodes].forEach(n=>{if(n.nodeType!==3)return;const f=document.createDocumentFragment();for(const ch of n.textContent){const s=document.createElement('span');s.textContent=ch;s.ariaHidden=true;s.style.setProperty('--i',i++);f.append(s)}n.replaceWith(f)});
+const L=$$('.lift span');
+const weigh=e=>L.forEach(s=>{const r=s.getBoundingClientRect(),d=Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2);s.style.fontWeight=900-Math.min(d/400,1)*650});
+$('.hero').addEventListener('pointermove',weigh);$('.hero').addEventListener('pointerleave',()=>L.forEach(s=>s.style.fontWeight=900));
+h.onclick=()=>L.forEach(s=>s.getAnimations().forEach(a=>{a.cancel();a.play()}))}
+// video
+const v=$('video'),p=$('#pause');
+if(v){p.onclick=()=>v.paused?v.play():v.pause();v.onpause=()=>p.textContent='Play video';v.onplay=()=>p.textContent='Pause video';if(still){v.removeAttribute('autoplay');v.pause();p.textContent='Play video'}}
 // WhatsApp form
-const form = $('#form');
-
-if (form) {
-  form.coach.value =
-    new URLSearchParams(location.search).get('coach') || '';
-
-  form.onsubmit = (event) => {
-    event.preventDefault();
-
-    const message = (
-      `Hi Iron House, I am ${form.elements.name.value}. ` +
-      `Goal: ${form.goal.value}. ` +
-      `Coach: ${form.coach.value || 'any'}. ` +
-      form.msg.value
-    );
-
-    const whatsappUrl =
-      `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
-
-    window.open(whatsappUrl, '_blank', 'noopener');
-
-    const note = $('#note');
-    if (note) {
-      note.innerHTML =
-        'If WhatsApp did not open, ' +
-        `<a target="_blank" rel="noopener" href="${whatsappUrl}">` +
-        'open it here</a>.';
-    }
-  };
-}
+const f=$('#form');
+if(f){f.coach.value=new URLSearchParams(location.search).get('coach')||'';
+f.onsubmit=e=>{e.preventDefault();const u=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hi Iron House, I am ${f.elements.name.value}. Goal: ${f.goal.value}. Coach: ${f.coach.value||'any'}. ${f.msg.value}`)}`;
+window.open(u,'_blank','noopener');$('#note').innerHTML='If WhatsApp did not open, <a target="_blank" rel="noopener" href="'+u.replace(/"/g,'%22')+'">open it here</a>.'}}
